@@ -13,9 +13,9 @@ jobs:
   build-test:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -31,7 +31,7 @@ jobs:
 
       - name: Publicar resultados dos testes
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: TestResults
@@ -39,7 +39,7 @@ jobs:
       - name: Publicação portátil (win-x64)
         run: dotnet publish src/PXOptimize.App/PXOptimize.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/win-x64 -p:DebugType=None
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: PXOptimize-portable-win-x64
           path: artifacts/win-x64
