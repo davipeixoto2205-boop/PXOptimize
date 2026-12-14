@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>PXOptimize.PrivilegedWorker</RootNamespace>
+    <AssemblyName>PXOptimize.PrivilegedWorker</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PXOptimize.Core\PXOptimize.Core.csproj" />
+    <ProjectReference Include="..\PXOptimize.Hardware\PXOptimize.Hardware.csproj" />
+    <ProjectReference Include="..\PXOptimize.Cleaner\PXOptimize.Cleaner.csproj" />
+  </ItemGroup>
+</Project>

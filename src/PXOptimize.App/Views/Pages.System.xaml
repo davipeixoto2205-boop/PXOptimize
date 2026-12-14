@@ -1,0 +1,563 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:PXOptimize.App.ViewModels"
+                    xmlns:c="clr-namespace:PXOptimize.App.Controls">
+
+    <!-- ==================== 13. Drivers ==================== -->
+    <DataTemplate DataType="{x:Type vm:DriversViewModel}">
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="240"/>
+                        <CheckBox Content="Somente com problema ou sem assinatura" IsChecked="{Binding OnlyProblems}"/>
+                        <Button Content="Atualizar" Command="{Binding RefreshCommand}" Style="{StaticResource Ghost}"/>
+                        <Button Content="Verificar atualizações (Windows Update)" Command="{Binding WindowsUpdateCommand}"/>
+                        <Button Content="Site oficial do fabricante" Command="{Binding ManufacturerSiteCommand}" Style="{StaticResource Ghost}"/>
+                        <Button Content="Exportar lista (CSV)" Command="{Binding ExportCsvCommand}" Style="{StaticResource Ghost}"/>
+                        <Button Content="Backup de drivers" Command="{Binding BackupCommand}" Style="{StaticResource Ghost}"/>
+                        <Button Content="Gerenciador de Dispositivos" Command="{Binding DeviceManagerCommand}" Style="{StaticResource Ghost}"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Muted}"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="O PX Optimize não baixa drivers de fontes desconhecidas e nunca atualiza BIOS ou firmware automaticamente."/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="1" Style="{StaticResource Card}">
+                <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Dispositivo" Binding="{Binding DeviceName}" Width="2*"/>
+                        <DataGridTextColumn Header="Classe" Binding="{Binding DeviceClass}" Width="110"/>
+                        <DataGridTextColumn Header="Fabricante" Binding="{Binding Manufacturer}" Width="*"/>
+                        <DataGridTextColumn Header="Versão" Binding="{Binding Version}" Width="120"/>
+                        <DataGridTextColumn Header="Data" Binding="{Binding Date}" Width="90"/>
+                        <DataGridTextColumn Header="Assinatura" Binding="{Binding SignedText}" Width="110"/>
+                        <DataGridTextColumn Header="Estado" Binding="{Binding Status}" Width="*"/>
+                        <DataGridTextColumn Header="ID de hardware" Binding="{Binding HardwareId}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ==================== 14. Internet e rede ==================== -->
+    <DataTemplate DataType="{x:Type vm:NetworkViewModel}">
+        <TabControl>
+            <TabItem Header="Diagnóstico">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="430"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Testes" Style="{StaticResource H2}"/>
+                                    <WrapPanel>
+                                        <TextBlock Text="Destino na internet:" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                                        <TextBox Text="{Binding PublicTarget}" Width="160"/>
+                                    </WrapPanel>
+                                    <WrapPanel>
+                                        <Button Content="Latência e perda" Command="{Binding LatencyCommand}"/>
+                                        <Button Content="Estabilidade (1 min)" Command="{Binding StabilityCommand}" Style="{StaticResource Ghost}"/>
+                                        <Button Content="Diagnóstico de DNS" Command="{Binding DnsCommand}" Style="{StaticResource Ghost}"/>
+                                        <Button Content="Teste de velocidade" Command="{Binding SpeedTestCommand}" Style="{StaticResource Ghost}"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding Wifi}" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Reparos" Style="{StaticResource H2}"/>
+                                    <WrapPanel>
+                                        <Button Content="Limpar cache DNS" Command="{Binding FlushDnsCommand}" Style="{StaticResource Ghost}"/>
+                                        <Button Content="Renovar IP" Command="{Binding RenewIpCommand}" Style="{StaticResource Ghost}"/>
+                                        <Button Content="Restaurar rede (Winsock/TCP-IP)" Command="{Binding ResetNetworkCommand}" Style="{StaticResource Danger}"/>
+                                        <Button Content="Status de rede do Windows" Command="{Binding TroubleshooterCommand}" Style="{StaticResource Ghost}"/>
+                                    </WrapPanel>
+                                    <TextBlock Style="{StaticResource Muted}" Text="Renovar IP e restaurar a rede interrompem a conexão. Nenhuma redução de ping ou aumento de velocidade é prometido: use os testes antes e depois para medir."/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Utilização agora e nas últimas 24 h" Style="{StaticResource H2}"/>
+                                    <TextBlock Text="{Binding Live.NetText}" Foreground="{DynamicResource CyanBrush}"/>
+                                    <c:Sparkline Height="60" Values="{Binding Live.RxSeries}" AutoScale="True" Stroke="{DynamicResource CyanBrush}" Margin="0,6"/>
+                                    <c:Sparkline Height="60" Values="{Binding HistoryRx}" AutoScale="True" Capacity="1440" Stroke="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="{Binding HistoryInfo}" Style="{StaticResource Muted}"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="Resultados" Style="{StaticResource H2}"/>
+                                <ListBox ItemsSource="{Binding Results}" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
+                            </DockPanel>
+                        </Border>
+                        <Border Grid.Row="1" Style="{StaticResource Card}">
+                            <DataGrid ItemsSource="{Binding Adapters}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Adaptador" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Tipo" Binding="{Binding Type}" Width="70"/>
+                                    <DataGridTextColumn Header="Estado" Binding="{Binding Status}" Width="100"/>
+                                    <DataGridTextColumn Header="IP" Binding="{Binding IPv4Text}" Width="*"/>
+                                    <DataGridTextColumn Header="Gateway" Binding="{Binding GatewayText}" Width="*"/>
+                                    <DataGridTextColumn Header="DNS" Binding="{Binding DnsText}" Width="*"/>
+                                    <DataGridTextColumn Header="Mbps" Binding="{Binding SpeedMbps}" Width="70"/>
+                                    <DataGridTextColumn Header="MAC" Binding="{Binding Mac}" Width="130"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Conexões ativas por processo">
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Top" Content="Atualizar" Command="{Binding RefreshConnectionsCommand}" HorizontalAlignment="Left" Style="{StaticResource Ghost}"/>
+                        <DataGrid ItemsSource="{Binding Connections}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Processo" Binding="{Binding ProcessName}" Width="*"/>
+                                <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70"/>
+                                <DataGridTextColumn Header="Protocolo" Binding="{Binding Protocol}" Width="80"/>
+                                <DataGridTextColumn Header="Local" Binding="{Binding Local}" Width="*"/>
+                                <DataGridTextColumn Header="Porta" Binding="{Binding LocalPort}" Width="70"/>
+                                <DataGridTextColumn Header="Remoto" Binding="{Binding Remote}" Width="*"/>
+                                <DataGridTextColumn Header="Porta remota" Binding="{Binding RemotePort}" Width="100"/>
+                                <DataGridTextColumn Header="Estado" Binding="{Binding State}" Width="110"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
+    </DataTemplate>
+
+    <!-- ==================== 15. Segurança ==================== -->
+    <DataTemplate DataType="{x:Type vm:SecurityViewModel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <WrapPanel>
+                        <Button Content="Reavaliar" Command="{Binding RefreshCommand}" Style="{StaticResource Ghost}"/>
+                        <Button Content="Verificação rápida (Microsoft Defender)" Command="{Binding QuickScanCommand}"/>
+                        <Button Content="Abrir Segurança do Windows" Command="{Binding OpenCommand}" Style="{StaticResource Ghost}"/>
+                        <Button Content="Verificar assinaturas da inicialização" Command="{Binding CheckStartupSignaturesCommand}" Style="{StaticResource Ghost}"/>
+                    </WrapPanel>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Checks}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding StatusIcon}" FontSize="22" Margin="0,0,12,0" Foreground="{Binding Ok, Converter={StaticResource OkBrush}}"/>
+                                    <Button DockPanel.Dock="Right" Content="Abrir" Style="{StaticResource Ghost}" VerticalAlignment="Top" Padding="8,3"
+                                            Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding SettingsUri}"
+                                            Visibility="{Binding SettingsUri, Converter={StaticResource Vis}}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Status}" Foreground="{Binding Ok, Converter={StaticResource OkBrush}}"/>
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Style="{StaticResource Card}" Visibility="{Binding ScanOutput, Converter={StaticResource Vis}}">
+                    <TextBlock Text="{Binding ScanOutput}"/>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Executáveis de inicialização sem assinatura válida" Style="{StaticResource H2}"/>
+                        <DataGrid ItemsSource="{Binding Unsigned}" MaxHeight="240">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Arquivo" Binding="{Binding Path}" Width="*"/>
+                                <DataGridTextColumn Header="Resultado" Binding="{Binding StatusText}" Width="260"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Serviços instalados nos últimos 14 dias (evento 7045)" Style="{StaticResource H2}"/>
+                        <DataGrid ItemsSource="{Binding NewServices}" MaxHeight="240">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Data" Binding="{Binding Time, Converter={StaticResource Date}}" Width="130"/>
+                                <DataGridTextColumn Header="Detalhes" Binding="{Binding Message}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource Muted}" Margin="8" Text="O PX Optimize avalia o estado dos recursos de segurança do Windows e não é um antivírus. Ele nunca desativa proteções para ganhar desempenho."/>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <!-- ==================== 16. Reparo do Windows ==================== -->
+    <DataTemplate DataType="{x:Type vm:RepairViewModel}">
+        <TabControl>
+            <TabItem Header="Ferramentas de reparo">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="460"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Tools}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource Bg2Brush}" CornerRadius="8" Padding="12" Margin="0,0,0,8">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Executar" VerticalAlignment="Center" Command="{Binding DataContext.RunToolCommand, RelativeSource={RelativeSource AncestorType=TabControl}}" CommandParameter="{Binding}"/>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Description}" Style="{StaticResource Muted}"/>
+                                                    <TextBlock Text="{Binding Duration, StringFormat=Duração estimada: {0}}" Style="{StaticResource Muted}" FontSize="11"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Saída da última ferramenta" Style="{StaticResource H2}"/>
+                            <TextBox Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Diagnósticos guiados">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="280"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <ItemsControl ItemsSource="{Binding Areas}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Name}" Style="{StaticResource Ghost}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                            Command="{Binding DataContext.TroubleshootCommand, RelativeSource={RelativeSource AncestorType=TabControl}}" CommandParameter="{Binding Id}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Bottom" Content="Abrir configurações relacionadas do Windows" Command="{Binding OpenTroubleshootSettingsCommand}" Style="{StaticResource Ghost}" HorizontalAlignment="Left"/>
+                            <ItemsControl ItemsSource="{Binding Findings}">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="0,3"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Eventos explicados">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <WrapPanel>
+                            <ComboBox ItemsSource="{Binding EventFilters}" SelectedIndex="{Binding EventFilter}" Width="360"/>
+                            <TextBlock Text="Dias:" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox Text="{Binding EventDays}" Width="60"/>
+                            <Button Content="Carregar" Command="{Binding LoadEventsCommand}"/>
+                            <Button Content="Visualizador de eventos completo" Command="{Binding EventViewerCommand}" Style="{StaticResource Ghost}"/>
+                            <Button Content="Monitor de confiabilidade" Command="{Binding ReliabilityCommand}" Style="{StaticResource Ghost}"/>
+                        </WrapPanel>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Card}">
+                        <DataGrid ItemsSource="{Binding Events}" RowHeight="NaN">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Data" Binding="{Binding Time, Converter={StaticResource Date}}" Width="125"/>
+                                <DataGridTextColumn Header="Nível" Binding="{Binding Level}" Width="80"/>
+                                <DataGridTextColumn Header="Origem" Binding="{Binding Source}" Width="170"/>
+                                <DataGridTextColumn Header="ID" Binding="{Binding EventId}" Width="60"/>
+                                <DataGridTemplateColumn Header="Explicação em linguagem simples" Width="*"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Explanation}" Margin="0,4" TextWrapping="Wrap"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Mensagem original" Width="*"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Message}" Style="{StaticResource Muted}" Margin="0,4" MaxHeight="80" TextTrimming="CharacterEllipsis"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DataTemplate>
+
+    <!-- ==================== 17. Bateria e energia ==================== -->
+    <DataTemplate DataType="{x:Type vm:BatteryViewModel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" Visibility="{Binding HasBattery, Converter={StaticResource NotVis}}">
+                    <TextBlock Text="Nenhuma bateria detectada (computador de mesa ou bateria não reconhecida). Os planos de energia abaixo continuam disponíveis."/>
+                </Border>
+                <Grid Visibility="{Binding HasBattery, Converter={StaticResource Vis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="360"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <UniformGrid Columns="2" Height="160">
+                            <c:Gauge Value="{Binding Charge}" Text="{Binding Charge, StringFormat={}{0:0}%}" Label="Carga" AutoColor="True" InvertColors="True" Track="{DynamicResource TrackBrush}" Foreground="{DynamicResource TextBrush}"/>
+                            <c:Gauge Value="{Binding Health}" Text="{Binding Health, StringFormat={}{0:0}%}" Label="Saúde (capacidade)" AutoColor="True" InvertColors="True" Track="{DynamicResource TrackBrush}" Foreground="{DynamicResource TextBrush}"/>
+                        </UniformGrid>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}"><ItemsControl ItemsSource="{Binding Info}" ItemTemplate="{StaticResource InfoRowTemplate}"/></Border>
+                </Grid>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Planos de energia" Style="{StaticResource H2}"/>
+                        <WrapPanel>
+                            <ComboBox ItemsSource="{Binding Plans}" SelectedItem="{Binding SelectedPlan}" DisplayMemberPath="Name" Width="280"/>
+                            <Button Content="Ativar plano" Command="{Binding ActivatePlanCommand}"/>
+                            <Button Content="Economia de energia do Windows" Command="{Binding BatterySaverCommand}" Style="{StaticResource Ghost}"/>
+                            <Button Content="Opções de energia / criar plano" Command="{Binding PowerOptionsCommand}" Style="{StaticResource Ghost}"/>
+                            <Button Content="Gerar relatório de bateria" Command="{Binding ReportCommand}" Style="{StaticResource Ghost}"/>
+                            <Button Content="Atualizar" Command="{Binding RefreshCommand}" Style="{StaticResource Ghost}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Recomendações" Style="{StaticResource H2}"/>
+                            <ItemsControl ItemsSource="{Binding Recommendations}">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat=• {0}}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Aplicativos com maior uso de CPU (principal fator de consumo)" Style="{StaticResource H2}"/>
+                            <DataGrid ItemsSource="{Binding TopCpu}" MaxHeight="260">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Processo" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="CPU" Binding="{Binding CpuPercent, StringFormat={}{0:0.0}%}" Width="80"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Style="{StaticResource Muted}" Text="O consumo elétrico por aplicativo não é exposto de forma confiável pelo Windows a programas de terceiros; o uso de CPU é usado como indicador." Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <!-- ==================== 18. Benchmarks ==================== -->
+    <DataTemplate DataType="{x:Type vm:BenchmarksViewModel}">
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="430"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Testes" Style="{StaticResource H2}"/>
+                        <ItemsControl ItemsSource="{Binding Tests}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,2">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Foreground="{DynamicResource CyanBrush}"/>
+                                        <CheckBox IsChecked="{Binding Selected}" Content="{Binding Name}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                            <TextBlock Text="Duração por teste (s)" VerticalAlignment="Center"/><TextBox Grid.Column="1" Text="{Binding Duration}"/>
+                            <TextBlock Grid.Row="1" Text="Limite térmico (°C)" VerticalAlignment="Center"/><TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ThermalLimit}"/>
+                            <TextBlock Grid.Row="2" Text="Pasta do teste de disco" VerticalAlignment="Center"/>
+                            <DockPanel Grid.Row="2" Grid.Column="1"><Button DockPanel.Dock="Right" Content="…" Command="{Binding PickFolderCommand}" Style="{StaticResource Ghost}" Padding="8,4"/><TextBox Text="{Binding DiskFolder}"/></DockPanel>
+                        </Grid>
+                        <WrapPanel>
+                            <Button Content="Executar selecionados" Command="{Binding RunCommand}"/>
+                            <Button Content="Exportar resultados" Command="{Binding ExportCommand}" Style="{StaticResource Ghost}"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding BootTime, StringFormat=Tempo do último boot: {0}}" Margin="0,8,0,0"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" Text="Metodologia PX-v1: CPU = Mandelbrot 64x64 + ordenação de inteiros (milhões de operações/s); RAM = cópia de 256 MB (GB/s) e encadeamento aleatório (ns); disco = arquivo temporário sem cache do Windows (MB/s, IOPS). Desempenho gráfico não é medido: não há mecanismo confiável e neutro nesta versão. Resultados só são comparados com a mesma metodologia."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Evolução (último vs. anterior, mesma metodologia)" Style="{StaticResource H2}"/>
+                        <ItemsControl ItemsSource="{Binding Comparison}">
+                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="1" Style="{StaticResource Card}">
+                    <DataGrid ItemsSource="{Binding Results}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Data" Binding="{Binding Timestamp, Converter={StaticResource Date}}" Width="130"/>
+                            <DataGridTextColumn Header="Teste" Binding="{Binding Test}" Width="120"/>
+                            <DataGridTextColumn Header="Resultado" Binding="{Binding Value}" Width="100"/>
+                            <DataGridTextColumn Header="Unidade" Binding="{Binding Unit}" Width="160"/>
+                            <DataGridTextColumn Header="Metodologia" Binding="{Binding Methodology}" Width="90"/>
+                            <DataGridTextColumn Header="Detalhes" Binding="{Binding Details}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ==================== 19. Programas instalados ==================== -->
+    <DataTemplate DataType="{x:Type vm:ProgramsViewModel}">
+        <TabControl>
+            <TabItem Header="Programas">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <WrapPanel>
+                                <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="260"/>
+                                <Button Content="Desinstalar (selecionado ou marcados)" Command="{Binding UninstallCommand}" Style="{StaticResource Danger}"/>
+                                <Button Content="Abrir local" Command="{Binding OpenLocationCommand}" Style="{StaticResource Ghost}"/>
+                                <Button Content="Exportar lista" Command="{Binding ExportCsvCommand}" Style="{StaticResource Ghost}"/>
+                                <Button Content="Apps da Microsoft Store" Command="{Binding StoreAppsCommand}" Style="{StaticResource Ghost}"/>
+                                <Button Content="Atualizar" Command="{Binding RefreshCommand}" Style="{StaticResource Ghost}"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Muted}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Card}">
+                        <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsReadOnly="False">
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Header="" Binding="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Width="36"/>
+                                <DataGridTextColumn Header="Nome" Binding="{Binding App.Name}" Width="2*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Versão" Binding="{Binding App.Version}" Width="110" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Fabricante" Binding="{Binding App.Publisher}" Width="*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Tamanho" Binding="{Binding App.SizeBytes, Converter={StaticResource Bytes}}" Width="90" IsReadOnly="True" SortMemberPath="App.SizeBytes"/>
+                                <DataGridTextColumn Header="Instalado em" Binding="{Binding App.InstallDate, StringFormat=dd/MM/yyyy}" Width="100" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding App.Kind}" Width="60" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Escopo" Binding="{Binding App.Scope}" Width="*" IsReadOnly="True"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Atualizações (Winget)">
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Top">
+                            <Button Content="Verificar atualizações" Command="{Binding CheckUpdatesCommand}"/>
+                            <TextBlock Text="ID do pacote:" VerticalAlignment="Center" Margin="8,0,6,8"/>
+                            <TextBox Text="{Binding WingetId}" Width="260"/>
+                            <Button Content="Atualizar pacote" Command="{Binding UpgradeCommand}" Style="{StaticResource Ghost}"/>
+                        </WrapPanel>
+                        <TextBox Text="{Binding WingetOutput, Mode=OneWay}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="12" VerticalContentAlignment="Top" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
+    </DataTemplate>
+
+    <!-- ==================== 20. Ferramentas avançadas ==================== -->
+    <DataTemplate DataType="{x:Type vm:ToolsViewModel}">
+        <TabControl>
+            <TabItem Header="Caixa de ferramentas">
+                <Border Style="{StaticResource Card}">
+                    <DataGrid ItemsSource="{Binding ToolList}" RowHeight="NaN">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Categoria" Binding="{Binding Category}" Width="120"/>
+                            <DataGridTextColumn Header="Ferramenta" Binding="{Binding Name}" Width="240"/>
+                            <DataGridTemplateColumn Header="Descrição" Width="*"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Description}" Margin="0,6" TextWrapping="Wrap"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Nível" Binding="{Binding Level}" Width="110"/>
+                            <DataGridTemplateColumn Header="" Width="100">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate><Button Content="Abrir" Padding="8,3" Margin="0,4" Command="{Binding DataContext.LaunchCommand, RelativeSource={RelativeSource AncestorType=TabControl}}" CommandParameter="{Binding}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </TabItem>
+            <TabItem Header="Arquivos">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Calculadora de hash" Style="{StaticResource H2}"/>
+                                <DockPanel><Button DockPanel.Dock="Right" Content="Calcular" Command="{Binding ComputeHashCommand}"/><Button DockPanel.Dock="Right" Content="Escolher" Command="{Binding PickHashCommand}" Style="{StaticResource Ghost}"/><TextBox Text="{Binding HashFile}"/></DockPanel>
+                                <TextBox Text="{Binding HashResult, Mode=OneWay}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Comparador de arquivos (conteúdo)" Style="{StaticResource H2}"/>
+                                <DockPanel><Button DockPanel.Dock="Right" Content="Escolher A" Command="{Binding PickACommand}" Style="{StaticResource Ghost}"/><TextBox Text="{Binding CompareA}"/></DockPanel>
+                                <DockPanel><Button DockPanel.Dock="Right" Content="Escolher B" Command="{Binding PickBCommand}" Style="{StaticResource Ghost}"/><TextBox Text="{Binding CompareB}"/></DockPanel>
+                                <Button Content="Comparar" Command="{Binding CompareCommand}" HorizontalAlignment="Left"/>
+                                <TextBlock Text="{Binding CompareResult}" FontFamily="Cascadia Mono, Consolas"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Verificador de assinatura digital" Style="{StaticResource H2}"/>
+                                <Button Content="Escolher arquivo e verificar" Command="{Binding SignatureCommand}" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Visualizador de permissões" Style="{StaticResource H2}"/>
+                                <WrapPanel><Button Content="Arquivo" Command="{Binding PickPermCommand}" Style="{StaticResource Ghost}"/><Button Content="Pasta" Command="{Binding PickPermFolderCommand}" Style="{StaticResource Ghost}"/><TextBlock Text="{Binding PermFile}" VerticalAlignment="Center"/></WrapPanel>
+                                <ItemsControl ItemsSource="{Binding Permissions}" ItemTemplate="{StaticResource InfoRowTemplate}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Sistema">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Variáveis de ambiente do usuário" Style="{StaticResource H2}"/>
+                            <WrapPanel DockPanel.Dock="Bottom">
+                                <TextBox Text="{Binding EnvName}" Width="160" ToolTip="Nome"/>
+                                <TextBox Text="{Binding EnvValue}" Width="240" ToolTip="Valor (vazio = remover)"/>
+                                <Button Content="Definir" Command="{Binding SetEnvCommand}" Style="{StaticResource Ghost}"/>
+                            </WrapPanel>
+                            <DataGrid ItemsSource="{Binding EnvUser}">
+                                <DataGrid.Columns><DataGridTextColumn Header="Nome" Binding="{Binding Name}" Width="160"/><DataGridTextColumn Header="Valor" Binding="{Binding Value}" Width="*"/></DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Variáveis do sistema (somente leitura)" Style="{StaticResource H2}"/>
+                            <DataGrid ItemsSource="{Binding EnvMachine}">
+                                <DataGrid.Columns><DataGridTextColumn Header="Nome" Binding="{Binding Name}" Width="160"/><DataGridTextColumn Header="Valor" Binding="{Binding Value}" Width="*"/></DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top"><Button DockPanel.Dock="Right" Content="Atualizar" Command="{Binding RefreshPortsCommand}" Style="{StaticResource Ghost}" Padding="8,3"/><TextBlock Text="Portas locais em escuta" Style="{StaticResource H2}"/></DockPanel>
+                            <DataGrid ItemsSource="{Binding Ports}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Protocolo" Binding="{Binding Protocol}" Width="80"/>
+                                    <DataGridTextColumn Header="Endereço" Binding="{Binding Local}" Width="*"/>
+                                    <DataGridTextColumn Header="Porta" Binding="{Binding LocalPort}" Width="70"/>
+                                    <DataGridTextColumn Header="Processo" Binding="{Binding ProcessName}" Width="*"/>
+                                    <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Dispositivos USB" Style="{StaticResource H2}"/>
+                            <DataGrid ItemsSource="{Binding Usb}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Dispositivo" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Classe" Binding="{Binding Class}" Width="110"/>
+                                    <DataGridTextColumn Header="Estado" Binding="{Binding ErrorText}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DataTemplate>
+</ResourceDictionary>

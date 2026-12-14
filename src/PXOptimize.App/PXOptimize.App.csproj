@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>PXOptimize.App</RootNamespace>
+    <AssemblyName>PXOptimize</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\Icons\pxoptimize.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Title>PX Optimize</Title>
+    <Description>Central inteligente de otimização e diagnóstico de computadores</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PXOptimize.AI\PXOptimize.AI.csproj" />
+    <ProjectReference Include="..\PXOptimize.Benchmarks\PXOptimize.Benchmarks.csproj" />
+    <ProjectReference Include="..\PXOptimize.Cleaner\PXOptimize.Cleaner.csproj" />
+    <ProjectReference Include="..\PXOptimize.Core\PXOptimize.Core.csproj" />
+    <ProjectReference Include="..\PXOptimize.Diagnostics\PXOptimize.Diagnostics.csproj" />
+    <ProjectReference Include="..\PXOptimize.Domain\PXOptimize.Domain.csproj" />
+    <ProjectReference Include="..\PXOptimize.Gaming\PXOptimize.Gaming.csproj" />
+    <ProjectReference Include="..\PXOptimize.Hardware\PXOptimize.Hardware.csproj" />
+    <ProjectReference Include="..\PXOptimize.Infrastructure\PXOptimize.Infrastructure.csproj" />
+    <ProjectReference Include="..\PXOptimize.Monitoring\PXOptimize.Monitoring.csproj" />
+    <ProjectReference Include="..\PXOptimize.Network\PXOptimize.Network.csproj" />
+    <ProjectReference Include="..\PXOptimize.Optimization\PXOptimize.Optimization.csproj" />
+    <ProjectReference Include="..\PXOptimize.Recovery\PXOptimize.Recovery.csproj" />
+    <ProjectReference Include="..\PXOptimize.Reporting\PXOptimize.Reporting.csproj" />
+    <ProjectReference Include="..\PXOptimize.Security\PXOptimize.Security.csproj" />
+    <ProjectReference Include="..\PXOptimize.PrivilegedWorker\PXOptimize.PrivilegedWorker.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\Icons\pxoptimize.ico" Link="Assets\pxoptimize.ico" />
+  </ItemGroup>
+</Project>

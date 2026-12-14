@@ -1,0 +1,431 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:PXOptimize.App.ViewModels"
+                    xmlns:svc="clr-namespace:PXOptimize.App.Services"
+                    xmlns:c="clr-namespace:PXOptimize.App.Controls">
+
+    <!-- ==================== 21. Assistente IA ==================== -->
+    <DataTemplate DataType="{x:Type vm:AssistantViewModel}">
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding ProviderInfo}" Style="{StaticResource Muted}" Margin="0,0,0,8"/>
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button DockPanel.Dock="Right" Content="Enviar" Command="{Binding SendCommand}" Margin="0"/>
+                        <TextBox Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="False" AutomationProperties.Name="Pergunta para o PX AI">
+                            <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SendCommand}"/></TextBox.InputBindings>
+                        </TextBox>
+                    </DockPanel>
+                    <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Messages}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="10" Padding="12" Margin="0,0,0,8" MaxWidth="820">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource Bg2Brush}"/>
+                                                <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                                        <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Header}" Style="{StaticResource Muted}" FontSize="11"/>
+                                            <TextBox Text="{Binding Message.Content, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,2,0,0"/>
+                                            <ItemsControl ItemsSource="{Binding Actions}">
+                                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Content="{Binding Name}" Style="{StaticResource Ghost}" Padding="8,3" ToolTip="{Binding Description}"
+                                                                Command="{Binding DataContext.ExecuteCommand, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" CommandParameter="{Binding}"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Perguntas frequentes" Style="{StaticResource H2}"/>
+                        <ItemsControl ItemsSource="{Binding Suggestions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource Ghost}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                            Command="{Binding DataContext.SendCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="Limpar conversa" Command="{Binding ClearCommand}" Style="{StaticResource Ghost}"/>
+                            <Button Content="Configurar provedor" Command="{Binding ConfigureCommand}" Style="{StaticResource Ghost}"/>
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" Text="O PX AI só sugere ações de um catálogo autorizado. Cada sugestão aparece como botão e exige sua confirmação antes de qualquer alteração."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ==================== Clientes e atendimentos (Technician) ==================== -->
+    <DataTemplate DataType="{x:Type vm:ClientsViewModel}">
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="420"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <TextBox DockPanel.Dock="Top" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="Pesquisar cliente"/>
+                        <DataGrid ItemsSource="{Binding Clients}" SelectedItem="{Binding Selected}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Cliente" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Atendimentos" Binding="{Binding VisitCount}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="1" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Cadastro" Style="{StaticResource H2}"/>
+                        <TextBlock Text="Nome" Style="{StaticResource Muted}"/><TextBox Text="{Binding Name}"/>
+                        <TextBlock Text="Contato (telefone ou e-mail)" Style="{StaticResource Muted}"/><TextBox Text="{Binding Contact}"/>
+                        <TextBlock Text="Observações" Style="{StaticResource Muted}"/><TextBox Text="{Binding Notes}" AcceptsReturn="True" Height="70" TextWrapping="Wrap" VerticalContentAlignment="Top"/>
+                        <WrapPanel>
+                            <Button Content="Salvar" Command="{Binding SaveCommand}"/>
+                            <Button Content="Novo" Command="{Binding NewCommand}" Style="{StaticResource Ghost}"/>
+                            <Button Content="Excluir" Command="{Binding DeleteCommand}" Style="{StaticResource Danger}"/>
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" Text="Nome, contato e observações são cifrados com DPAPI: só este usuário do Windows consegue lê-los."/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Novo atendimento neste computador" Style="{StaticResource H2}"/>
+                        <TextBlock Text="{Binding MachineInfo}" Style="{StaticResource Muted}" Margin="0,0,0,6"/>
+                        <TextBox Text="{Binding VisitSummary}" ToolTip="Resumo do serviço realizado"/>
+                        <WrapPanel>
+                            <Button Content="Registrar atendimento" Command="{Binding RegisterVisitCommand}"/>
+                            <Button Content="Gerar relatório para o cliente" Command="{Binding ClientReportCommand}" Style="{StaticResource Success}"/>
+                            <Button Content="Abrir relatório do atendimento" Command="{Binding OpenVisitReportCommand}" Style="{StaticResource Ghost}"/>
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" Text="As pontuações vêm das duas análises mais recentes deste computador. O relatório usa o nome do técnico e o logotipo definidos em Configurações."/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="1" Style="{StaticResource Card}">
+                    <DataGrid ItemsSource="{Binding Visits}" SelectedItem="{Binding SelectedVisit}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Data" Binding="{Binding Timestamp, Converter={StaticResource Date}}" Width="130"/>
+                            <DataGridTextColumn Header="Computador" Binding="{Binding MachineName}" Width="140"/>
+                            <DataGridTextColumn Header="Identificador" Binding="{Binding MachineId}" Width="190"/>
+                            <DataGridTextColumn Header="Pontuação" Binding="{Binding ScoreText}" Width="90"/>
+                            <DataGridTextColumn Header="Resumo" Binding="{Binding Summary}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ==================== 22. Histórico ==================== -->
+    <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
+        <TabControl>
+            <TabItem Header="Alterações e ações">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <WrapPanel>
+                            <ComboBox ItemsSource="{Binding Categories}" SelectedIndex="{Binding CategoryIndex}" Width="200"/>
+                            <Button Content="Atualizar" Command="{Binding RefreshCommand}" Style="{StaticResource Ghost}"/>
+                            <TextBlock Text="Dê um duplo clique em um item para ver os detalhes." Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                        </WrapPanel>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Card}">
+                        <DataGrid x:Name="HistoryGrid" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}">
+                            <DataGrid.InputBindings>
+                                <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding ShowEntryCommand}" CommandParameter="{Binding SelectedItem, ElementName=HistoryGrid}"/>
+                            </DataGrid.InputBindings>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Data" Binding="{Binding Timestamp, Converter={StaticResource Date}}" Width="130"/>
+                                <DataGridTextColumn Header="Categoria" Binding="{Binding Category}" Width="130"/>
+                                <DataGridTextColumn Header="Ação" Binding="{Binding Action}" Width="*"/>
+                                <DataGridTextColumn Header="Detalhes" Binding="{Binding Details}" Width="2*"/>
+                                <DataGridTextColumn Header="Resultado" Binding="{Binding Result}" Width="*"/>
+                                <DataGridTextColumn Header="Nível" Binding="{Binding Risk}" Width="90"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Análises">
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding ScoreTrend}" Margin="0,0,0,8"/>
+                        <DataGrid x:Name="ScanGrid" ItemsSource="{Binding Scans}" SelectedItem="{Binding SelectedScan}">
+                            <DataGrid.InputBindings>
+                                <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding ShowScanCommand}" CommandParameter="{Binding SelectedItem, ElementName=ScanGrid}"/>
+                            </DataGrid.InputBindings>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Data" Binding="{Binding FinishedAt, Converter={StaticResource Date}}" Width="140"/>
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding Mode}" Width="120"/>
+                                <DataGridTextColumn Header="Pontuação" Binding="{Binding Health.Score}" Width="100"/>
+                                <DataGridTextColumn Header="Classificação" Binding="{Binding Health.ClassText}" Width="120"/>
+                                <DataGridTextColumn Header="Itens" Binding="{Binding Issues.Count}" Width="80"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+            <TabItem Header="Alertas">
+                <Border Style="{StaticResource Card}">
+                    <DataGrid ItemsSource="{Binding Alerts}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Data" Binding="{Binding Timestamp, Converter={StaticResource Date}}" Width="130"/>
+                            <DataGridTextColumn Header="Tipo" Binding="{Binding Kind}" Width="100"/>
+                            <DataGridTextColumn Header="Gravidade" Binding="{Binding Severity}" Width="100"/>
+                            <DataGridTextColumn Header="Mensagem" Binding="{Binding Message}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </TabItem>
+            <TabItem Header="Sensores">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <WrapPanel>
+                                <ComboBox ItemsSource="{Binding Ranges}" SelectedIndex="{Binding RangeIndex}" Width="200"/>
+                                <TextBlock Text="{Binding SensorInfo}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                            </WrapPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="CPU (%)" Style="{StaticResource H2}"/><c:Sparkline Height="90" Values="{Binding Cpu}" Capacity="300" Stroke="{DynamicResource AccentBrush}"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="RAM (%)" Style="{StaticResource H2}"/><c:Sparkline Height="90" Values="{Binding Ram}" Capacity="300" Stroke="{DynamicResource CyanBrush}"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="GPU (%)" Style="{StaticResource H2}"/><c:Sparkline Height="90" Values="{Binding Gpu}" Capacity="300" Stroke="{DynamicResource GreenBrush}"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="Temperatura máxima (°C)" Style="{StaticResource H2}"/><c:Sparkline Height="90" Values="{Binding Temp}" Capacity="300" Maximum="110" Stroke="{DynamicResource RedBrush}"/></StackPanel></Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DataTemplate>
+
+    <!-- ==================== 23. Relatórios ==================== -->
+    <DataTemplate DataType="{x:Type vm:ReportsViewModel}">
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="420"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Novo relatório" Style="{StaticResource H2}"/>
+                    <TextBlock Text="Título" Style="{StaticResource Muted}"/>
+                    <TextBox Text="{Binding ReportTitle}"/>
+                    <TextBlock Text="Formato" Style="{StaticResource Muted}"/>
+                    <ComboBox ItemsSource="{Binding Formats}" SelectedIndex="{Binding FormatIndex}"/>
+                    <TextBlock Text="Cliente (opcional, para técnicos)" Style="{StaticResource Muted}"/>
+                    <TextBox Text="{Binding Client}"/>
+                    <TextBlock Text="Técnico responsável (opcional)" Style="{StaticResource Muted}"/>
+                    <TextBox Text="{Binding Technician}"/>
+                    <CheckBox Content="Anonimizar informações pessoais (usuário, nome do PC, MAC, caminhos)" IsChecked="{Binding Anonymize}"/>
+                    <Button Content="Gerar relatório" Command="{Binding GenerateCommand}" HorizontalAlignment="Left" Margin="0,8,0,8"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="Conteúdo: identificação, resumo executivo, hardware, estado do sistema com fatores da pontuação, problemas e evidências, soluções aplicadas, benchmarks, recomendações e comparação com a análise anterior."/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top"><Button DockPanel.Dock="Right" Content="Abrir pasta" Command="{Binding OpenFolderCommand}" Style="{StaticResource Ghost}"/><TextBlock Text="Relatórios gerados" Style="{StaticResource H2}"/></DockPanel>
+                    <DataGrid x:Name="ReportGrid" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}">
+                        <DataGrid.InputBindings>
+                            <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding OpenCommand}" CommandParameter="{Binding SelectedItem, ElementName=ReportGrid}"/>
+                        </DataGrid.InputBindings>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Arquivo" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Data" Binding="{Binding LastWriteTime, Converter={StaticResource Date}}" Width="140"/>
+                            <DataGridTextColumn Header="Tamanho" Binding="{Binding Length, Converter={StaticResource Bytes}}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ==================== 24. Central de recuperação ==================== -->
+    <DataTemplate DataType="{x:Type vm:RecoveryViewModel}">
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <WrapPanel>
+                        <Button Content="Restaurar selecionado" Command="{Binding RestoreCommand}"/>
+                        <Button Content="Restaurar todas as reversíveis" Command="{Binding RestoreAllCommand}" Style="{StaticResource Ghost}"/>
+                        <Button Content="Criar ponto de restauração" Command="{Binding CreatePointCommand}" Style="{StaticResource Ghost}"/>
+                        <Button Content="Restauração do sistema" Command="{Binding SystemRestoreCommand}" Style="{StaticResource Ghost}"/>
+                        <Button Content="Abrir Lixeira" Command="{Binding OpenRecycleBinCommand}" Style="{StaticResource Ghost}"/>
+                        <Button Content="Atualizar" Command="{Binding RefreshCommand}" Style="{StaticResource Ghost}"/>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Muted}" Text="Toda alteração feita pelo PX Optimize guarda o valor original. Operações irreversíveis (ex.: exclusão de temporários, esvaziar a Lixeira) ficam registradas, mas nunca são apresentadas como restauráveis. A Central de recuperação é gratuita em todas as edições."/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="1" Style="{StaticResource Card}">
+                <DataGrid ItemsSource="{Binding Records}" SelectedItem="{Binding Selected}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Data" Binding="{Binding CreatedAt, Converter={StaticResource Date}}" Width="130"/>
+                        <DataGridTextColumn Header="Tipo" Binding="{Binding ActionId}" Width="140"/>
+                        <DataGridTextColumn Header="Alvo" Binding="{Binding Target}" Width="*"/>
+                        <DataGridTextColumn Header="Valor original" Binding="{Binding OriginalValue}" Width="*"/>
+                        <DataGridTextColumn Header="Novo valor" Binding="{Binding NewValue}" Width="*"/>
+                        <DataGridTextColumn Header="Situação" Binding="{Binding StatusText}" Width="190"/>
+                        <DataGridTextColumn Header="Observações" Binding="{Binding Notes}" Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+            <Border Grid.Row="2" Style="{StaticResource Card}" Visibility="{Binding Log, Converter={StaticResource Vis}}">
+                <TextBlock Text="{Binding Log}"/>
+            </Border>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ==================== 25. Configurações ==================== -->
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <UniformGrid Columns="2">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Atualizações" Style="{StaticResource H2}"/>
+                            <TextBlock Text="URL do manifesto de atualização (HTTPS, fornecida pelo emissor)" Style="{StaticResource Muted}"/>
+                            <TextBox Text="{Binding UpdateUrl}"/>
+                            <WrapPanel>
+                                <Button Content="Verificar agora" Command="{Binding CheckUpdatesCommand}"/>
+                                <Button Content="Baixar e instalar" Command="{Binding InstallUpdateCommand}" Style="{StaticResource Ghost}"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding UpdateInfo}"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="Só são aceitas atualizações com manifesto assinado pelo emissor e arquivo com SHA-256 conferido. Nada é instalado sem confirmação."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Técnico e relatórios para clientes" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Nome do técnico ou da empresa" Style="{StaticResource Muted}"/>
+                            <TextBox Text="{Binding TechnicianName}"/>
+                            <TextBlock Text="Logotipo (PNG ou JPG até 1 MB)" Style="{StaticResource Muted}"/>
+                            <DockPanel><Button DockPanel.Dock="Right" Content="Escolher" Command="{Binding PickLogoCommand}" Style="{StaticResource Ghost}"/><TextBox Text="{Binding LogoPath}" IsReadOnly="True"/></DockPanel>
+                            <WrapPanel>
+                                <TextBlock Text="{Binding MachineId, StringFormat=Identificador anônimo deste computador: {0}}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                                <Button Content="Copiar" Command="{Binding CopyMachineIdCommand}" Style="{StaticResource Ghost}" Padding="8,3"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+                <UniformGrid Columns="2">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Aparência e uso" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Idioma" Style="{StaticResource Muted}"/>
+                            <ComboBox ItemsSource="{Binding Languages}" SelectedIndex="0" IsEnabled="False" ToolTip="Outros idiomas: estrutura de localização preparada (assets/Localization)."/>
+                            <TextBlock Text="Tema" Style="{StaticResource Muted}"/>
+                            <ComboBox ItemsSource="{Binding Themes}" SelectedIndex="{Binding ThemeIndex}"/>
+                            <TextBlock Text="Modo" Style="{StaticResource Muted}"/>
+                            <ComboBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}"/>
+                            <CheckBox Content="Iniciar com o Windows (minimizado na bandeja)" IsChecked="{Binding StartWithWindows}"/>
+                            <CheckBox Content="Ao fechar, manter na bandeja do sistema" IsChecked="{Binding MinimizeToTray}"/>
+                            <CheckBox Content="Monitoramento em segundo plano" IsChecked="{Binding BackgroundMonitoring}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Alertas" Style="{StaticResource H2}"/>
+                            <CheckBox Content="Alertas ativados" IsChecked="{Binding AlertsEnabled}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="280"/><ColumnDefinition Width="100"/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                <TextBlock Text="CPU acima de (%) por 1 min" VerticalAlignment="Center"/><TextBox Grid.Column="1" Text="{Binding AlertCpu}"/>
+                                <TextBlock Grid.Row="1" Text="RAM acima de (%) por 1 min" VerticalAlignment="Center"/><TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AlertRam}"/>
+                                <TextBlock Grid.Row="2" Text="Temperatura acima de (°C) por 30 s" VerticalAlignment="Center"/><TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AlertTemp}"/>
+                                <TextBlock Grid.Row="3" Text="Espaço livre abaixo de (%)" VerticalAlignment="Center"/><TextBox Grid.Row="3" Grid.Column="1" Text="{Binding AlertDisk}"/>
+                                <TextBlock Grid.Row="4" Text="Intervalo mínimo entre alertas (min)" VerticalAlignment="Center"/><TextBox Grid.Row="4" Grid.Column="1" Text="{Binding AlertCooldown}"/>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Muted}" Text="GPUs NVIDIA usam o menor entre o limite acima e 87 °C. Alertas exigem condição sustentada e não se repetem dentro do intervalo mínimo."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Assistente de IA" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Provedor" Style="{StaticResource Muted}"/>
+                            <ComboBox ItemsSource="{Binding Providers}" SelectedIndex="{Binding ProviderIndex}"/>
+                            <TextBlock Text="Modelo (vazio = padrão do provedor)" Style="{StaticResource Muted}"/>
+                            <TextBox Text="{Binding AiModel}"/>
+                            <TextBlock Text="Endpoint (Ollama: http://localhost:11434 · Compatível: URL HTTPS de chat completions)" Style="{StaticResource Muted}"/>
+                            <TextBox Text="{Binding AiEndpoint}"/>
+                            <TextBlock Text="Chave de API (armazenada com DPAPI, nunca em texto simples)" Style="{StaticResource Muted}"/>
+                            <PasswordBox svc:PasswordBinding.Value="{Binding AiKey, Mode=TwoWay}"/>
+                            <DockPanel><Button DockPanel.Dock="Right" Content="Remover chave" Command="{Binding RemoveKeyCommand}" Style="{StaticResource Ghost}" Padding="8,3"/><TextBlock Text="{Binding KeyStatus}" Style="{StaticResource Muted}" VerticalAlignment="Center"/></DockPanel>
+                            <CheckBox Content="Enviar resumo técnico anonimizado do PC ao provedor externo" IsChecked="{Binding AiShareContext}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Privacidade e dados" Style="{StaticResource H2}"/>
+                            <CheckBox Content="Gravar histórico de sensores (médias por minuto)" IsChecked="{Binding StoreSensorHistory}"/>
+                            <CheckBox Content="Anonimizar relatórios por padrão" IsChecked="{Binding AnonymizeReports}"/>
+                            <WrapPanel><TextBlock Text="Retenção de dados (dias):" VerticalAlignment="Center" Margin="0,0,8,8"/><TextBox Text="{Binding RetentionDays}" Width="80"/></WrapPanel>
+                            <TextBlock Style="{StaticResource Muted}" Text="Local-first: nenhum dado é enviado sem sua ação. Sem telemetria. Histórico de alterações é mantido por no mínimo 365 dias para auditoria." Margin="0,0,0,8"/>
+                            <WrapPanel>
+                                <Button Content="Exportar meus dados" Command="{Binding ExportDataCommand}" Style="{StaticResource Ghost}"/>
+                                <Button Content="Excluir todos os dados" Command="{Binding DeleteDataCommand}" Style="{StaticResource Danger}"/>
+                                <Button Content="Pasta de dados" Command="{Binding OpenDataFolderCommand}" Style="{StaticResource Ghost}"/>
+                                <Button Content="Logs" Command="{Binding OpenLogsCommand}" Style="{StaticResource Ghost}"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding DataInfo}" Style="{StaticResource Muted}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Manutenção automática" Style="{StaticResource H2}"/>
+                            <WrapPanel>
+                                <ComboBox ItemsSource="{Binding Frequencies}" SelectedIndex="{Binding FrequencyIndex}" Width="160"/>
+                                <TextBox Text="{Binding TaskTime}" Width="70" ToolTip="Horário HH:MM"/>
+                            </WrapPanel>
+                            <ItemsControl ItemsSource="{Binding TasksState}">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <WrapPanel Margin="0,6,0,0">
+                                <Button Content="Agendar análise" Command="{Binding CreateTaskCommand}" CommandParameter="0" Style="{StaticResource Ghost}"/>
+                                <Button Content="Remover" Command="{Binding DeleteTaskCommand}" CommandParameter="0" Style="{StaticResource Ghost}"/>
+                                <Button Content="Agendar limpeza" Command="{Binding CreateTaskCommand}" CommandParameter="1" Style="{StaticResource Ghost}"/>
+                                <Button Content="Remover" Command="{Binding DeleteTaskCommand}" CommandParameter="1" Style="{StaticResource Ghost}"/>
+                                <Button Content="Agendar relatório" Command="{Binding CreateTaskCommand}" CommandParameter="2" Style="{StaticResource Ghost}"/>
+                                <Button Content="Remover" Command="{Binding DeleteTaskCommand}" CommandParameter="2" Style="{StaticResource Ghost}"/>
+                            </WrapPanel>
+                            <TextBlock Text="Categorias autorizadas para limpeza agendada (ids separados por ;)" Style="{StaticResource Muted}"/>
+                            <TextBox Text="{Binding CleanCategories}"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="Ids: user-temp; wer; shader; thumbs; logs; installer. A Lixeira e categorias que exigem administrador nunca são limpas automaticamente. Tarefas não rodam durante jogos/tela cheia nem com bateria abaixo de 40%."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Exclusões de limpeza" Style="{StaticResource H2}"/>
+                            <TextBox Text="{Binding Exclusions}" AcceptsReturn="True" Height="140" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+                <Border Style="{StaticResource Card}">
+                    <WrapPanel>
+                        <Button Content="Salvar configurações" Command="{Binding SaveCommand}"/>
+                        <Button Content="Restaurar configurações padrão" Command="{Binding ResetDefaultsCommand}" Style="{StaticResource Ghost}"/>
+                    </WrapPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>PXOptimize.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PXOptimize.Domain\PXOptimize.Domain.csproj" />
+
+  </ItemGroup>
+</Project>
+

@@ -1,0 +1,19 @@
+<Application x:Class="PXOptimize.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Índice 0 é trocado em tempo de execução pelo tema escolhido (App.ApplyTheme). -->
+                <ResourceDictionary Source="Themes/Dark.xaml"/>
+                <ResourceDictionary Source="Themes/Converters.xaml"/>
+                <ResourceDictionary Source="Themes/Styles.xaml"/>
+                <ResourceDictionary Source="Views/Pages.Overview.xaml"/>
+                <ResourceDictionary Source="Views/Pages.Maintenance.xaml"/>
+                <ResourceDictionary Source="Views/Pages.System.xaml"/>
+                <ResourceDictionary Source="Views/Pages.Intelligence.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

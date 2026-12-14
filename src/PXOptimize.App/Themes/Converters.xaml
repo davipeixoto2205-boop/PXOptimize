@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:svc="clr-namespace:PXOptimize.App.Services">
+    <svc:BoolToVisibility x:Key="Vis"/>
+    <svc:BoolToVisibility x:Key="NotVis" Invert="True"/>
+    <svc:SeverityToBrush x:Key="SevBrush"/>
+    <svc:NullableOkToBrush x:Key="OkBrush"/>
+    <svc:BytesConverter x:Key="Bytes"/>
+    <svc:PercentConverter x:Key="Pct"/>
+    <svc:DateConverter x:Key="Date"/>
+</ResourceDictionary>

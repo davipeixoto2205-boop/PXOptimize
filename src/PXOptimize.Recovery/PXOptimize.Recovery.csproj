@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>PXOptimize.Recovery</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PXOptimize.Core\PXOptimize.Core.csproj" />
+    <ProjectReference Include="..\PXOptimize.Optimization\PXOptimize.Optimization.csproj" />
+
+  </ItemGroup>
+</Project>
+

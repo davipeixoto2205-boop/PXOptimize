@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>PXOptimize.Optimization</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PXOptimize.Core\PXOptimize.Core.csproj" />
+    <ProjectReference Include="..\PXOptimize.Hardware\PXOptimize.Hardware.csproj" />
+
+      <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+  </ItemGroup>
+</Project>
+
+

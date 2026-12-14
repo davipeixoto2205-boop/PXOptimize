@@ -1,0 +1,28 @@
+name: Sugerir um recurso
+description: Ideia de melhoria ou novo diagnóstico
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema isso resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: "Como funcionaria? Que fonte oficial do Windows forneceria os dados?"
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Nível de risco estimado
+      options:
+        - "1 — Leitura e diagnóstico"
+        - "2 — Alteração simples e reversível"
+        - "3 — Alteração avançada"
+        - "4 — Crítica ou irreversível"
+    validations:
+      required: true

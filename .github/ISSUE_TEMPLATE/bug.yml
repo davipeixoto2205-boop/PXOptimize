@@ -1,0 +1,40 @@
+name: Relatar um problema
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Antes de enviar, use a opção **Anonimizar** se anexar um relatório do PX Optimize. Falhas de segurança: use o relatório privado (veja SECURITY.md), não uma issue."
+  - type: input
+    id: version
+    attributes:
+      label: Versão do PX Optimize
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Versão do Windows
+      placeholder: "Windows 11 24H2 (build 26100)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: "1. Abri a página ...\n2. Cliquei em ...\n3. Apareceu ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que você esperava e o que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Trecho do log (opcional)
+      description: "%LOCALAPPDATA%\\PXOptimize\\logs — revise e remova dados pessoais antes de colar."
+      render: json

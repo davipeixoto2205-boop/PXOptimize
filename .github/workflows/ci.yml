@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restaurar
+        run: dotnet restore PXOptimize.sln
+
+      - name: Compilar (avisos tratados como erro)
+        run: dotnet build PXOptimize.sln -c Release --no-restore -warnaserror
+
+      # Testes de desempenho dependem do hardware e da carga da máquina: não rodam na CI.
+      - name: Testes
+        run: dotnet test PXOptimize.sln -c Release --no-build --filter "FullyQualifiedName!~PerformanceTests" --logger "trx" --results-directory TestResults
+
+      - name: Publicar resultados dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults
+
+      - name: Publicação portátil (win-x64)
+        run: dotnet publish src/PXOptimize.App/PXOptimize.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/win-x64 -p:DebugType=None
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PXOptimize-portable-win-x64
+          path: artifacts/win-x64

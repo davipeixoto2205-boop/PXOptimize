@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>PXOptimize.AI</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PXOptimize.Core\PXOptimize.Core.csproj" />
+    <ProjectReference Include="..\PXOptimize.Diagnostics\PXOptimize.Diagnostics.csproj" />
+    <ProjectReference Include="..\PXOptimize.Hardware\PXOptimize.Hardware.csproj" />
+    <ProjectReference Include="..\PXOptimize.Monitoring\PXOptimize.Monitoring.csproj" />
+    <ProjectReference Include="..\PXOptimize.Benchmarks\PXOptimize.Benchmarks.csproj" />
+
+  </ItemGroup>
+</Project>
+
+

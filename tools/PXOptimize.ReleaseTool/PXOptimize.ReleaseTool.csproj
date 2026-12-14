@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Ferramenta do EMISSOR (não é distribuída com o aplicativo): gera a chave de assinatura e assina manifestos de atualização. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PXOptimize.ReleaseTool</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PXOptimize.Core\PXOptimize.Core.csproj" />
+  </ItemGroup>
+</Project>

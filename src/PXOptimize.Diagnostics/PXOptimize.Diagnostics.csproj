@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>PXOptimize.Diagnostics</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PXOptimize.Core\PXOptimize.Core.csproj" />
+    <ProjectReference Include="..\PXOptimize.Hardware\PXOptimize.Hardware.csproj" />
+    <ProjectReference Include="..\PXOptimize.Monitoring\PXOptimize.Monitoring.csproj" />
+    <ProjectReference Include="..\PXOptimize.Cleaner\PXOptimize.Cleaner.csproj" />
+    <ProjectReference Include="..\PXOptimize.Optimization\PXOptimize.Optimization.csproj" />
+    <ProjectReference Include="..\PXOptimize.Network\PXOptimize.Network.csproj" />
+    <ProjectReference Include="..\PXOptimize.Security\PXOptimize.Security.csproj" />
+
+  </ItemGroup>
+</Project>
+
